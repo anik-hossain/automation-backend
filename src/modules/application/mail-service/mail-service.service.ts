@@ -1,8 +1,7 @@
-import { HttpException, Injectable } from '@nestjs/common';
-import * as nodemailer from 'nodemailer';
-import { inquiryTemplate } from './mail.template';
-import { CreateInquiryDto } from './dto/create-inquiry.dto/create-inquiry.dto';
-import { ResponseHelper } from 'src/modules/common/response/response.helper';
+import { Injectable } from "@nestjs/common";
+import * as nodemailer from "nodemailer";
+import { CreateInquiryDto } from "./dto/create-inquiry.dto/create-inquiry.dto";
+import { inquiryTemplate } from "./mail.template";
 
 @Injectable()
 export class MailService {
@@ -16,37 +15,15 @@ export class MailService {
         },
     });
 
-    private getMailOptions(to: string, subject: string, replyTo: string, html: string) {
-        return {
-            from: `"Website" <${process.env.SMTP_USER}>`,
-            to,
-            subject,
-            replyTo,
-            html,
-        };
-    }
-
     async sendInquiryMail(data: CreateInquiryDto) {
-        try {
-            const html = inquiryTemplate(data);
+        const html = inquiryTemplate(data);
 
-            await this.transporter.sendMail(
-                this.getMailOptions(
-                    process.env.MAIL_TO!,
-                    `New Inquiry from ${data.name}`,
-                    `${data.name} <${data.email}>`,
-                    html,
-                ),
-            );
-            return ResponseHelper.success(
-                'Inquiry email sent successfully',
-                null,
-            );
-        } catch (error) {
-            if (error instanceof HttpException) {
-                throw error;
-            }
-            throw new Error('Failed to send email');
-        }
+        await this.transporter.sendMail({
+            from: `"Website" <${process.env.SMTP_USER}>`,
+            to: process.env.MAIL_TO,
+            subject: `New Inquiry from ${data.name}`,
+            replyTo: `${data.name} <${data.email}>`,
+            html,
+        });
     }
 }

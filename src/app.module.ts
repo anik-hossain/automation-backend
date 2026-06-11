@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { BullModule } from '@nestjs/bullmq';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -12,12 +13,25 @@ import { ApplicationModule } from './modules/application/application.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+
     ThrottlerModule.forRoot([
       {
-        ttl: 60,
+        ttl: 60, // seconds
         limit: 50,
       },
     ]),
+
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          host: config.get<string>('REDIS_HOST') || 'localhost',
+          port: config.get<number>('REDIS_PORT') || 6379,
+        },
+      }),
+    }),
+
     AdminModule,
     ApplicationModule,
   ],
