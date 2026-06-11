@@ -29,14 +29,19 @@ export class MailService {
         try {
             const html = inquiryTemplate(data);
 
-            return this.transporter.sendMail(
+            await this.transporter.sendMail(
                 this.getMailOptions(
                     process.env.MAIL_TO!,
                     `New Inquiry from ${data.name}`,
-                    data.email,
+                    `${data.name} <${data.email}>`,
                     html,
                 ),
             );
+            return {
+                success: true,
+                message: 'Inquiry email sent successfully',
+                data: null
+            }
         } catch (error) {
             if (error instanceof HttpException) {
                 throw error;
