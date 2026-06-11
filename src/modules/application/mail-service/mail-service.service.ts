@@ -2,6 +2,7 @@ import { HttpException, Injectable } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { inquiryTemplate } from './mail.template';
 import { CreateInquiryDto } from './dto/create-inquiry.dto/create-inquiry.dto';
+import { ResponseHelper } from 'src/modules/common/response/response.helper';
 
 @Injectable()
 export class MailService {
@@ -37,11 +38,10 @@ export class MailService {
                     html,
                 ),
             );
-            return {
-                success: true,
-                message: 'Inquiry email sent successfully',
-                data: null
-            }
+            return ResponseHelper.success(
+                'Inquiry email sent successfully',
+                null,
+            );
         } catch (error) {
             if (error instanceof HttpException) {
                 throw error;
