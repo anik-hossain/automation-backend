@@ -39,7 +39,7 @@ export class CreateInquiryDto {
     company?: string;
 
     @ApiPropertyOptional({
-        example: '$1000 - $3000',
+        example: '$5,000 - $10,000',
         description: 'Project budget range (optional)',
     })
     @IsOptional()
@@ -47,7 +47,7 @@ export class CreateInquiryDto {
     budget?: string;
 
     @ApiPropertyOptional({
-        example: 'Web Application / Mobile App',
+        example: 'Business Process Automation',
         description: 'Type of project (optional)',
     })
     @IsOptional()
@@ -55,8 +55,7 @@ export class CreateInquiryDto {
     projectType?: string;
 
     @ApiProperty({
-        example:
-            'I want a full-stack web application with admin dashboard and payment integration.',
+        example: 'We want to automate our lead management workflow. Every time a lead comes from Facebook, it should be saved to our database, and a WhatsApp message should be sent to the sales team with the lead details.',
         description: 'Detailed project requirements',
     })
     @IsString()
