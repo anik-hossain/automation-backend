@@ -1,5 +1,8 @@
+import express from 'express';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import * as cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './modules/common/filters/http-exception.filter';
@@ -9,13 +12,23 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
+  app.use(helmet());
+  app.use(express.json({ limit: '10kb' }));
+  app.use(cookieParser());
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      transform: true,
       forbidNonWhitelisted: true,
+      transform: true,
     }),
   );
+
+  app.enableCors({
+    origin: [''],
+    methods: ['POST'],
+    credentials: false,
+  });
 
   const config = new DocumentBuilder()
     .setTitle('Inquiry API')
