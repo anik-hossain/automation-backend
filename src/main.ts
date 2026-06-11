@@ -25,7 +25,7 @@ async function bootstrap() {
   );
 
   app.enableCors({
-    origin: ['https://dolomites.agency'],
+    origin: ['https://dolomites.agency', 'https://www.dolomites.agency'],
     methods: ['POST'],
     credentials: false,
   });
